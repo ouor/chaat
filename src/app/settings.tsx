@@ -191,7 +191,7 @@ export default function SettingsScreen() {
         visible={confirmClear}
         onClose={() => setConfirmClear(false)}
         title="저장된 채팅을 모두 지울까요?"
-        description={`${logCount ? `${logCount.toLocaleString()}개의 채팅이 지워져요. ` : ''}지운 채팅은 되돌릴 수 없어요.`}
+        description={`${logCount ? `${logCount.toLocaleString()}개의 채팅이 지워져요. ` : ''}자주 쓰는 채팅 목록도 함께 지워지고, 되돌릴 수 없어요.`}
         actions={
           <>
             <Button label="취소" variant="secondary" stretch onPress={() => setConfirmClear(false)} />

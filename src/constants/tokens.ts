@@ -101,6 +101,8 @@ export const Size = {
   /** Button heights besides TOUCH (md). */
   buttonSm: 36,
   buttonLg: 54,
+  /** Emoji image in the emoji bar above the keyboard (each sits in a TOUCH cell). */
+  emojiPick: 28,
   /** Grab bar at the top of a bottom sheet. */
   sheetHandle: { width: 36, height: 4 },
 } as const;

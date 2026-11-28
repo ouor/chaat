@@ -34,6 +34,14 @@ export interface UserStatus {
   loggedIn: boolean;
 }
 
+/** One emoji pack of a channel. A `locked` pack (a subscription the viewer lacks) only renders. */
+export interface EmojiPack {
+  id: string;
+  name: string;
+  locked: boolean;
+  emojis: { emojiId: string; imageUrl: string }[];
+}
+
 export type ChatRole = 'streamer' | 'manager' | 'member';
 
 export type MsgType =

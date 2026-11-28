@@ -7,8 +7,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { chatKey } from '@/client/chzzk/protocol';
 import type { ChatMessage } from '@/client/chzzk/types';
 import { ChatRow } from '@/components/chat/chat-row';
+import { EmojiBar } from '@/components/chat/emoji-bar';
 import { NoticeComposer } from '@/components/chat/notice-composer';
 import { ProfileSheet } from '@/components/chat/profile-sheet';
+import { QuickChatBar } from '@/components/chat/quick-chat-bar';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -19,6 +21,7 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 import { Text } from '@/components/ui/text';
 import { Radius, Size, Spacing, TOUCH, Type } from '@/constants/tokens';
 import { useFollowNewest } from '@/hooks/use-follow-newest';
+import { useKeyboardVisible } from '@/hooks/use-keyboard-visible';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/store/auth-context';
 import { useChannelDetail } from '@/store/channel';
@@ -26,6 +29,7 @@ import { useChatSession } from '@/store/chat-session';
 import { toggleFavorite, useFavorites } from '@/store/favorites';
 import { useMockChatSession } from '@/store/mock-chat-session';
 import { requestProfileImages } from '@/store/profile-images';
+import { useQuickChats } from '@/store/quick-chats';
 
 type StatusColor = 'accentText' | 'mute' | 'danger';
 
@@ -53,7 +57,7 @@ export default function ChatScreen() {
   const name = detail?.channelName ?? fav?.channelName ?? (isMock ? '미리보기 채널' : '');
   const real = useChatSession(channelId, { cookie, uid }, name);
   const mock = useMockChatSession(isMock, ended === '1');
-  const { connState, liveStatus, messages, notice, chatChannelId, streamingChannelId, canModerate, adultOnly, viewers, emojiMap, sendChat, retry, setReading } =
+  const { connState, liveStatus, messages, notice, chatChannelId, streamingChannelId, canModerate, adultOnly, viewers, emojiMap, emojiPacks, sendChat, retry, setReading } =
     isMock ? mock : real;
 
   const [draft, setDraft] = useState('');
@@ -61,6 +65,8 @@ export default function ChatScreen() {
   const [selected, setSelected] = useState<ChatMessage | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [readOnlyHidden, setReadOnlyHidden] = useState(false);
+  const keyboardUp = useKeyboardVisible();
+  const quickChats = useQuickChats();
 
   // Avatars are backfilled only for rows on screen (see profile-images). FlatList forbids swapping
   // onViewableItemsChanged, so the handler is created once and reads the chat room id from a ref.
@@ -102,6 +108,11 @@ export default function ChatScreen() {
     if (!text) return;
     // Keep the draft when the socket is between connections instead of silently dropping it.
     if (sendChat(text)) setDraft('');
+  }
+
+  function sendQuick(text: string) {
+    // Not connected: leave it in the field to send later rather than lose the tap.
+    if (!sendChat(text)) setDraft(text);
   }
 
   const moderation =
@@ -247,6 +258,15 @@ export default function ChatScreen() {
           </View>
         ) : null}
       </View>
+
+      {loggedIn ? (
+        // Keyboard up: emojis to add to the draft. Keyboard down: frequent chats to send in one tap.
+        keyboardUp ? (
+          emojiPacks.length > 0 ? <EmojiBar packs={emojiPacks} onPick={(id) => setDraft((d) => `${d}{:${id}:}`)} /> : null
+        ) : quickChats.length > 0 ? (
+          <QuickChatBar chats={quickChats} emojiMap={emojiMap} onSend={sendQuick} />
+        ) : null
+      ) : null}
 
       {loggedIn ? (
         <View style={[styles.inputBar, { paddingBottom: bottomPad, borderTopColor: theme.hairline }]}>

@@ -6,13 +6,15 @@ import { clearLogs, eachLog } from '@/storage/log-repo';
 
 import { CSV_BOM, csvHeader, csvLine } from '@/lib/chat-csv';
 import { pad2 } from '@/lib/time';
+import { clearSentChats } from '@/store/quick-chats';
 
 // Plain reads/retention need no store-side policy; screens use them under their storage names.
 export { countLogs, getLogs, LOG_LIMIT, pruneLogs, type LogRow } from '@/storage/log-repo';
 
-/** Every saved chat, plus the last exported CSV still in the app cache. */
+/** Every saved chat, the chats the user sent (quick chats), and the last exported CSV. */
 export async function clearSavedChats(): Promise<void> {
   await clearLogs();
+  clearSentChats();
   try {
     clearExports();
   } catch {

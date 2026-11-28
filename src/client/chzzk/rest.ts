@@ -1,5 +1,5 @@
 import { isRecord, isTrustedImageUrl } from './guards';
-import type { AccessToken, ChannelDetail, LiveStatus, SearchChannel, UserStatus } from './types';
+import type { AccessToken, ChannelDetail, EmojiPack, LiveStatus, SearchChannel, UserStatus } from './types';
 
 const SERVICE_BASE = 'https://api.chzzk.naver.com';
 const GAME_BASE = 'https://comm-api.game.naver.com/nng_main';
@@ -244,24 +244,33 @@ export function getProfileCard(chatChannelId: string, userIdHash: string, cookie
 }
 
 // Packs come in three lists, each pack holding up to three emoji lists; only id + an image on the
-// CHZZK CDN survive.
-const PACK_LISTS = ['emojiPacks', 'cheatKeyEmojiPacks', 'subscriptionEmojiPacks'] as const;
+// CHZZK CDN survive. The channel's own (subscription) packs come first: they are what a picker shows
+// first.
+const PACK_LISTS = ['subscriptionEmojiPacks', 'cheatKeyEmojiPacks', 'emojiPacks'] as const;
 const PACK_EMOJIS = ['emojis', 'tier1Emojis', 'tier2Emojis'] as const;
 
-export async function getEmojiPacks(channelId: string, cookie?: string): Promise<{ emojiId: string; imageUrl: string }[]> {
+export async function getEmojiPacks(channelId: string, cookie?: string): Promise<EmojiPack[]> {
   return request(SERVICE_BASE, `/service/v1/channels/${channelPath(channelId)}/emoji-packs`, { cookie }).then((c) => {
     if (!isRecord(c)) unexpected('emoji-packs');
-    const out: { emojiId: string; imageUrl: string }[] = [];
+    const out: EmojiPack[] = [];
     for (const list of PACK_LISTS) {
       for (const pack of arr(c[list])) {
         if (!isRecord(pack)) continue;
+        const emojis: EmojiPack['emojis'] = [];
         for (const key of PACK_EMOJIS) {
           for (const e of arr(pack[key])) {
             if (isRecord(e) && typeof e.emojiId === 'string' && isTrustedImageUrl(e.imageUrl)) {
-              out.push({ emojiId: e.emojiId, imageUrl: e.imageUrl });
+              emojis.push({ emojiId: e.emojiId, imageUrl: e.imageUrl });
             }
           }
         }
+        out.push({
+          id: typeof pack.emojiPackId === 'string' ? pack.emojiPackId : '',
+          name: typeof pack.emojiPackName === 'string' ? pack.emojiPackName : '',
+          // Anything but an explicit false counts as locked: never offer what the server may refuse.
+          locked: pack.emojiPackLocked !== false,
+          emojis,
+        });
       }
     }
     return out;

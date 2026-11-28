@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { emojisIn } from '@/client/chzzk/emoji';
 import { chatKey, isBlindTarget } from '@/client/chzzk/protocol';
 import { getAccessToken, getLiveStatus, isChannelId } from '@/client/chzzk/rest';
 import { ChatSocket, type ConnState } from '@/client/chzzk/socket';
-import type { ChatMessage } from '@/client/chzzk/types';
+import type { ChatMessage, EmojiPack } from '@/client/chzzk/types';
 import { startKeeper, type ChatKeeper } from '@/store/chat-keeper';
-import { useEmojiMap } from '@/store/emoji-map';
+import { useEmojiMap, useEmojiPacks } from '@/store/emoji-map';
+import { recordSentChat } from '@/store/quick-chats';
 import { useSettings } from '@/store/settings';
 import { enqueueLog, markLogBlinded, pumpLogs } from '@/storage/log-repo';
 
@@ -46,7 +48,9 @@ export interface ChatSession {
   /** Current viewers while live (refreshed every 15s on screen); null when not live / unknown. */
   viewers: number | null;
   emojiMap: Record<string, string>;
-  /** False when not connected; the caller should keep the draft. */
+  /** Packs this viewer can send emojis from. */
+  emojiPacks: EmojiPack[];
+  /** False when not connected; the caller should keep the draft. Sent chats feed quick chats. */
   sendChat: (text: string) => boolean;
   retry: () => void;
   /** True while the user is scrolled away from the newest messages. */
@@ -68,6 +72,7 @@ export function useChatSession(
   const [adultOnly, setAdultOnly] = useState(false);
   const [viewers, setViewers] = useState<number | null>(null);
   const emojiMap = useEmojiMap(channelId, auth.cookie);
+  const emojiPacks = useEmojiPacks(channelId, auth.cookie);
   const [attempt, setAttempt] = useState(0);
   const socketRef = useRef<ChatSocket | null>(null);
   const readingRef = useRef(false);
@@ -247,9 +252,15 @@ export function useChatSession(
     return () => sub.remove();
   }, []);
 
-  const sendChat = useCallback((text: string): boolean => {
-    return socketRef.current?.sendChat(text) ?? false;
-  }, []);
+  const sendChat = useCallback(
+    (text: string): boolean => {
+      // Sent like the official clients: each emoji used rides along with its image URL.
+      const ok = socketRef.current?.sendChat(text, emojisIn(text, emojiMap)) ?? false;
+      if (ok) recordSentChat(text);
+      return ok;
+    },
+    [emojiMap],
+  );
 
   const retry = useCallback(() => setAttempt((a) => a + 1), []);
 
@@ -271,6 +282,7 @@ export function useChatSession(
     adultOnly,
     viewers,
     emojiMap,
+    emojiPacks,
     sendChat,
     retry,
     setReading,

@@ -85,11 +85,11 @@ export class ChatSocket {
   }
 
   /** Returns false when the chat could not be sent (not connected), so the caller keeps the draft. */
-  sendChat(text: string): boolean {
+  sendChat(text: string, emojis: Record<string, string> = {}): boolean {
     if (this.state !== 'connected' || this.ws?.readyState !== WebSocket.OPEN) return false;
     const extras = {
       chatType: 'STREAMING',
-      emojis: {},
+      emojis,
       osType: 'PC',
       extraToken: this.extraToken,
       streamingChannelId: this.opts.streamingChannelId,

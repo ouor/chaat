@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 
-import type { ChatMessage } from '@/client/chzzk/types';
+import type { ChatMessage, EmojiPack } from '@/client/chzzk/types';
 import type { ChatSession } from '@/store/chat-session';
+import { recordSentChat } from '@/store/quick-chats';
 import { enqueueLog } from '@/storage/log-repo';
 
 // Mock live chat for web/DOM analysis: keeps appending new messages so the rendered
@@ -21,6 +22,19 @@ const TEXTS = [
   '잘 보고 있어요',
   '방송 끝나고도 채팅 계속 볼 수 있는 거 진짜 편하네요 오늘도 수고 많으셨어요',
 ];
+
+const MOCK_PACKS: EmojiPack[] = [
+  {
+    id: 'dp_1',
+    name: 'CHZZK 이모티콘',
+    locked: false,
+    emojis: [1, 2, 3, 4, 5, 6].map((n) => ({
+      emojiId: `d_${n}`,
+      imageUrl: `https://ssl.pstatic.net/static/nng/glive/icon/cha0${n}.png`,
+    })),
+  },
+];
+const MOCK_EMOJI_MAP = Object.fromEntries(MOCK_PACKS[0].emojis.map((e) => [e.emojiId, e.imageUrl]));
 
 /** `ended` renders the after-stream state (`/chat/mock?ended=1`). */
 export function useMockChatSession(enabled: boolean, ended = false): ChatSession {
@@ -61,8 +75,12 @@ export function useMockChatSession(enabled: boolean, ended = false): ChatSession
     canModerate: false,
     adultOnly: false,
     viewers: ended ? null : 1234,
-    emojiMap: {},
-    sendChat: () => true,
+    emojiMap: MOCK_EMOJI_MAP,
+    emojiPacks: MOCK_PACKS,
+    sendChat: (text) => {
+      recordSentChat(text);
+      return true;
+    },
     retry: () => undefined,
     setReading: () => undefined,
   };

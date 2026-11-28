@@ -30,7 +30,9 @@ export function Button({
   pill = false,
   stretch = false,
   accessibilityLabel,
+  children,
 }: {
+  /** The text shown, and the accessible name when `children` replaces it. */
   label: string;
   onPress: () => void;
   variant?: keyof typeof VARIANT;
@@ -42,6 +44,8 @@ export function Button({
   pill?: boolean;
   stretch?: boolean;
   accessibilityLabel?: string;
+  /** Drawn in place of the label text, for content plain text can't show (emoji chats). */
+  children?: React.ReactNode;
 }) {
   const theme = useTheme();
   const off = disabled || busy;
@@ -52,7 +56,7 @@ export function Button({
       onPress={onPress}
       disabled={off}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={accessibilityLabel ?? (children ? label : undefined)}
       accessibilityState={{ disabled: off, busy }}
       // A chip is drawn smaller than a touch target; its hit area is not.
       hitSlop={size === 'chip' ? (TOUCH - Size.chip) / 2 : undefined}
@@ -68,9 +72,11 @@ export function Button({
       ) : icon ? (
         <Icon name={icon} color={fg} size="sm" />
       ) : null}
-      <Text variant={size === 'lg' ? 'bodyStrong' : size === 'chip' ? 'microStrong' : 'labelStrong'} tone={c.fg}>
-        {label}
-      </Text>
+      {children ?? (
+        <Text variant={size === 'lg' ? 'bodyStrong' : size === 'chip' ? 'microStrong' : 'labelStrong'} tone={c.fg}>
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 }

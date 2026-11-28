@@ -32,6 +32,21 @@ export function splitEmoji(
   return out;
 }
 
+/** The emojis `text` uses that `emojiMap` knows: an outgoing chat's `extras.emojis`. */
+export function emojisIn(text: string, emojiMap: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const m of text.matchAll(EMOJI_RE)) {
+    const url = emojiMap[m[1]];
+    if (url) out[m[1]] = url;
+  }
+  return out;
+}
+
+/** Length as drawn: each emoji token counts as one character. */
+export function visibleLength(text: string): number {
+  return text.replace(EMOJI_RE, '.').length;
+}
+
 /** Text with emoji tokens dropped, for places that can't draw images (notifications). */
 export function stripEmoji(text: string): { text: string; hadEmoji: boolean } {
   EMOJI_RE.lastIndex = 0;
