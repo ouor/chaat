@@ -15,7 +15,6 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
-import { LiveBadge } from '@/components/ui/live-badge';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Text } from '@/components/ui/text';
 import { Radius, Size, Spacing } from '@/constants/tokens';
@@ -88,7 +87,7 @@ export default function ChatScreen() {
     connState !== 'connected'
       ? { label: conn.label, dot: conn.color }
       : isLive
-        ? { label: viewers != null ? `실시간 · ${viewers.toLocaleString()}명 시청 중` : '실시간', dot: 'accentText' }
+        ? { label: viewers != null ? `${viewers.toLocaleString()}명 시청 중` : '방송 중', dot: 'accentText' }
         : isEnded
           ? { label: '방송 종료', dot: null }
           : { label: conn.label, dot: conn.color };
@@ -139,7 +138,6 @@ export default function ChatScreen() {
               <Text variant="bodyStrong" style={styles.channelName} numberOfLines={1}>
                 {name}
               </Text>
-              {isLive ? <LiveBadge /> : null}
             </View>
             <View style={styles.connRow}>
               {status.dot ? <View style={[styles.connDot, { backgroundColor: theme[status.dot] }]} /> : null}
