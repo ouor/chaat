@@ -7,7 +7,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 /**
  * App mark + wordmark. The mark is the launcher icon in miniature (assets/icon/icon.svg: a -12deg
- * green slash on a black tile); the Korean reading under the name answers "챗? 차앗?".
+ * green slash on a black tile).
  */
 const MARK = 34;
 // icon.svg's rect (178 x 600, centered) after skewX(-12), as a plain polygon. Drawn with SVG
@@ -17,18 +17,13 @@ const SLASH = 'M486.8 212H664.8L537.2 812H359.2Z';
 export function Brand() {
   const theme = useTheme();
   return (
-    <View style={styles.wrap} accessibilityRole="header" accessibilityLabel="챗, 치지직 채팅 보기">
+    <View style={styles.wrap} accessibilityRole="header" accessibilityLabel="chaat">
       <View style={[styles.mark, { backgroundColor: theme.brandTile }]}>
         <Svg width={MARK} height={MARK} viewBox="0 0 1024 1024">
           <Path d={SLASH} fill={theme.brandMark} />
         </Svg>
       </View>
-      <View>
-        <Text variant="wordmark">chaat</Text>
-        <Text variant="micro" tone="mute">
-          챗 · 치지직 채팅 보기
-        </Text>
-      </View>
+      <Text variant="wordmark">chaat</Text>
     </View>
   );
 }
