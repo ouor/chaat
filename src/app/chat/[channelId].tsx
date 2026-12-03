@@ -1,16 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, TextInput, View, type ViewToken } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, View, type ViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { chatKey } from '@/client/chzzk/protocol';
 import type { ChatMessage } from '@/client/chzzk/types';
 import { ChatRow } from '@/components/chat/chat-row';
-import { EmojiBar } from '@/components/chat/emoji-bar';
+import { ChatComposer, EMPTY_DRAFT, type Draft } from '@/components/chat/chat-composer';
 import { NoticeComposer } from '@/components/chat/notice-composer';
 import { ProfileSheet } from '@/components/chat/profile-sheet';
-import { QuickChatBar } from '@/components/chat/quick-chat-bar';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -19,9 +18,8 @@ import { IconButton } from '@/components/ui/icon-button';
 import { LiveBadge } from '@/components/ui/live-badge';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Text } from '@/components/ui/text';
-import { Radius, Size, Spacing, TOUCH, Type } from '@/constants/tokens';
+import { Radius, Size, Spacing } from '@/constants/tokens';
 import { useFollowNewest } from '@/hooks/use-follow-newest';
-import { useKeyboardVisible } from '@/hooks/use-keyboard-visible';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/store/auth-context';
 import { useChannelDetail } from '@/store/channel';
@@ -29,7 +27,6 @@ import { useChatSession } from '@/store/chat-session';
 import { toggleFavorite, useFavorites } from '@/store/favorites';
 import { useMockChatSession } from '@/store/mock-chat-session';
 import { requestProfileImages } from '@/store/profile-images';
-import { useQuickChats } from '@/store/quick-chats';
 
 type StatusColor = 'accentText' | 'mute' | 'danger';
 
@@ -60,13 +57,11 @@ export default function ChatScreen() {
   const { connState, liveStatus, messages, notice, chatChannelId, streamingChannelId, canModerate, adultOnly, viewers, emojiMap, emojiPacks, sendChat, retry, setReading } =
     isMock ? mock : real;
 
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [noticeOpen, setNoticeOpen] = useState(true);
   const [selected, setSelected] = useState<ChatMessage | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [readOnlyHidden, setReadOnlyHidden] = useState(false);
-  const keyboardUp = useKeyboardVisible();
-  const quickChats = useQuickChats();
 
   // Avatars are backfilled only for rows on screen (see profile-images). FlatList forbids swapping
   // onViewableItemsChanged, so the handler is created once and reads the chat room id from a ref.
@@ -102,18 +97,6 @@ export default function ChatScreen() {
     ({ item }: { item: ChatMessage }) => <ChatRow m={item} emojiMap={emojiMap} onPress={setSelected} />,
     [emojiMap],
   );
-
-  function handleSend() {
-    const text = draft.trim();
-    if (!text) return;
-    // Keep the draft when the socket is between connections instead of silently dropping it.
-    if (sendChat(text)) setDraft('');
-  }
-
-  function sendQuick(text: string) {
-    // Not connected: leave it in the field to send later rather than lose the tap.
-    if (!sendChat(text)) setDraft(text);
-  }
 
   const moderation =
     canModerate && loggedIn && chatChannelId && streamingChannelId && cookie
@@ -260,29 +243,14 @@ export default function ChatScreen() {
       </View>
 
       {loggedIn ? (
-        // Keyboard up: emojis to add to the draft. Keyboard down: frequent chats to send in one tap.
-        keyboardUp ? (
-          emojiPacks.length > 0 ? <EmojiBar packs={emojiPacks} onPick={(id) => setDraft((d) => `${d}{:${id}:}`)} /> : null
-        ) : quickChats.length > 0 ? (
-          <QuickChatBar chats={quickChats} emojiMap={emojiMap} onSend={sendQuick} />
-        ) : null
-      ) : null}
-
-      {loggedIn ? (
-        <View style={[styles.inputBar, { paddingBottom: bottomPad, borderTopColor: theme.hairline }]}>
-          <TextInput
-            value={draft}
-            onChangeText={setDraft}
-            onSubmitEditing={handleSend}
-            placeholder="채팅 보내기"
-            placeholderTextColor={theme.mute}
-            returnKeyType="send"
-            style={[Type.body, styles.textInput, { backgroundColor: theme.surface, color: theme.ink }]}
-          />
-          <View style={styles.send}>
-            <Button label="전송" accessibilityLabel="보내기" pill disabled={!draft.trim()} onPress={handleSend} />
-          </View>
-        </View>
+        <ChatComposer
+          draft={draft}
+          onDraftChange={setDraft}
+          sendChat={sendChat}
+          emojiMap={emojiMap}
+          emojiPacks={emojiPacks}
+          bottomInset={insets.bottom}
+        />
       ) : !readOnlyHidden ? (
         <View style={[styles.inputBar, { paddingBottom: bottomPad, borderTopColor: theme.hairline }]}>
           <Icon name="lock" color={theme.mute} size="md" />
@@ -312,7 +280,7 @@ export default function ChatScreen() {
         chatChannelId={chatChannelId}
         cookie={cookie}
         moderation={moderation}
-        onMention={loggedIn ? (nickname) => setDraft(`@${nickname} `) : undefined}
+        onMention={loggedIn ? (nickname) => setDraft((d) => ({ ...d, text: `@${nickname} ` })) : undefined}
         onClose={() => setSelected(null)}
       />
     </KeyboardAvoidingView>
@@ -364,12 +332,4 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   readOnlyText: { flex: 1, minWidth: 0 },
-  textInput: {
-    flex: 1,
-    height: TOUCH,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: 0,
-    borderRadius: Radius.pill,
-  },
-  send: { marginRight: Spacing.sm },
 });

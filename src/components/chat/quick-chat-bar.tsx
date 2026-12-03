@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { ChatFont, Spacing } from '@/constants/tokens';
 import { useTheme } from '@/hooks/use-theme';
 
-/** Chats the user sends often, one tap each to send. */
+/** Chats the user sends often, one tap each to send (on the composer's surface panel). */
 export function QuickChatBar({
   chats,
   emojiMap,
@@ -29,7 +29,7 @@ export function QuickChatBar({
           key={text}
           label={`${stripEmoji(text).text || '이모티콘'} 보내기`}
           size="chip"
-          variant="tonal"
+          variant="secondary"
           onPress={() => onSend(text)}>
           <EmojiText text={text} emojiMap={emojiMap} fontSize={ChatFont.sm} color={theme.ink} />
         </Button>
