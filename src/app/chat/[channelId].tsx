@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { chatKey } from '@/client/chzzk/protocol';
 import type { ChatMessage } from '@/client/chzzk/types';
 import { ChatRow } from '@/components/chat/chat-row';
-import { ChatComposer, EMPTY_DRAFT, type Draft } from '@/components/chat/chat-composer';
+import { ChatComposer, type ChatComposerHandle } from '@/components/chat/chat-composer';
 import { NoticeComposer } from '@/components/chat/notice-composer';
 import { ProfileSheet } from '@/components/chat/profile-sheet';
 import { Avatar } from '@/components/ui/avatar';
@@ -56,7 +56,7 @@ export default function ChatScreen() {
   const { connState, liveStatus, messages, notice, chatChannelId, streamingChannelId, canModerate, adultOnly, viewers, emojiMap, emojiPacks, sendChat, retry, setReading } =
     isMock ? mock : real;
 
-  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
+  const composer = useRef<ChatComposerHandle>(null);
   const [noticeOpen, setNoticeOpen] = useState(true);
   const [selected, setSelected] = useState<ChatMessage | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
@@ -242,8 +242,7 @@ export default function ChatScreen() {
 
       {loggedIn ? (
         <ChatComposer
-          draft={draft}
-          onDraftChange={setDraft}
+          ref={composer}
           sendChat={sendChat}
           emojiMap={emojiMap}
           emojiPacks={emojiPacks}
@@ -278,7 +277,7 @@ export default function ChatScreen() {
         chatChannelId={chatChannelId}
         cookie={cookie}
         moderation={moderation}
-        onMention={loggedIn ? (nickname) => setDraft((d) => ({ ...d, text: `@${nickname} ` })) : undefined}
+        onMention={loggedIn ? (nickname) => composer.current?.mention(nickname) : undefined}
         onClose={() => setSelected(null)}
       />
     </KeyboardAvoidingView>

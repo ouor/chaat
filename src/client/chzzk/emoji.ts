@@ -32,11 +32,6 @@ export function splitEmoji(
   return out;
 }
 
-/** How a chat writes an emoji: `{:id:}`. */
-export function emojiToken(emojiId: string): string {
-  return `{:${emojiId}:}`;
-}
-
 /** The emojis `text` uses that `emojiMap` knows: an outgoing chat's `extras.emojis`. */
 export function emojisIn(text: string, emojiMap: Record<string, string>): Record<string, string> {
   const out: Record<string, string> = {};

@@ -12,9 +12,9 @@ const SLOP = { top: (TOUCH - Size.buttonSm) / 2, bottom: (TOUCH - Size.buttonSm)
 
 /**
  * Emoji picker above the keyboard: one icon per pack; tapping an icon opens that pack's emojis in
- * a row above (tap again to close), and tapping an emoji adds it to the draft.
+ * a row above (tap again to close), and tapping an emoji puts it at the cursor.
  */
-export function EmojiBar({ packs, onPick }: { packs: EmojiPack[]; onPick: (emojiId: string) => void }) {
+export function EmojiBar({ packs, onPick }: { packs: EmojiPack[]; onPick: (emoji: EmojiPack['emojis'][number]) => void }) {
   const theme = useTheme();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const open = openIndex != null ? packs[openIndex] : undefined;
@@ -35,7 +35,7 @@ export function EmojiBar({ packs, onPick }: { packs: EmojiPack[]; onPick: (emoji
           contentContainerStyle={styles.content}
           renderItem={({ item }) => (
             <Pressable
-              onPress={() => onPick(item.emojiId)}
+              onPress={() => onPick(item)}
               hitSlop={SLOP}
               accessibilityRole="button"
               accessibilityLabel="이모티콘 넣기"

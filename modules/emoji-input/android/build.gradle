@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.emojiinput'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.emojiinput"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  implementation "com.facebook.react:react-android"
+  // Glide, at the version expo-image already ships (same loader and cache as the chat's emojis).
+  implementation project(':expo-image')
+}
