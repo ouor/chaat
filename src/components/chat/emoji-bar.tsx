@@ -16,6 +16,7 @@ export function EmojiBar({ packs, onPick }: { packs: EmojiPack[]; onPick: (emoji
       // A tap must not close the keyboard the user is typing with.
       keyboardShouldPersistTaps="always"
       showsHorizontalScrollIndicator={false}
+      style={styles.bar}
       contentContainerStyle={styles.content}
       renderItem={({ item }) => (
         <Pressable
@@ -31,6 +32,8 @@ export function EmojiBar({ packs, onPick }: { packs: EmojiPack[]; onPick: (emoji
 }
 
 const styles = StyleSheet.create({
+  // A ScrollView grows by default; in the screen's column it would split the space with the chat list.
+  bar: { flexGrow: 0 },
   content: { paddingHorizontal: Spacing.sm },
   cell: { width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' },
   image: { width: Size.emojiPick, height: Size.emojiPick },

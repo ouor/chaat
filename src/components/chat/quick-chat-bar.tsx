@@ -22,6 +22,7 @@ export function QuickChatBar({
       horizontal
       keyboardShouldPersistTaps="always"
       showsHorizontalScrollIndicator={false}
+      style={styles.bar}
       contentContainerStyle={styles.content}>
       {chats.map((text) => (
         <Button
@@ -38,5 +39,7 @@ export function QuickChatBar({
 }
 
 const styles = StyleSheet.create({
+  // A ScrollView grows by default; in the screen's column it would split the space with the chat list.
+  bar: { flexGrow: 0 },
   content: { gap: Spacing.sm, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.xs },
 });
