@@ -38,6 +38,8 @@ export interface UserStatus {
 export interface EmojiPack {
   id: string;
   name: string;
+  /** The pack's icon (its own image, else its first emoji). */
+  imageUrl: string;
   locked: boolean;
   emojis: { emojiId: string; imageUrl: string }[];
 }

@@ -267,6 +267,7 @@ export async function getEmojiPacks(channelId: string, cookie?: string): Promise
         out.push({
           id: typeof pack.emojiPackId === 'string' ? pack.emojiPackId : '',
           name: typeof pack.emojiPackName === 'string' ? pack.emojiPackName : '',
+          imageUrl: isTrustedImageUrl(pack.emojiPackImageUrl) ? pack.emojiPackImageUrl : (emojis[0]?.imageUrl ?? ''),
           // Anything but an explicit false counts as locked: never offer what the server may refuse.
           locked: pack.emojiPackLocked !== false,
           emojis,

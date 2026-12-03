@@ -1,33 +1,68 @@
 import { Image } from 'expo-image';
-import { useMemo } from 'react';
-import { FlatList, Pressable, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { EmojiPack } from '@/client/chzzk/types';
-import { Opacity, Size, Spacing, TOUCH } from '@/constants/tokens';
+import { Opacity, Radius, Size, Spacing, TOUCH } from '@/constants/tokens';
+import { useTheme } from '@/hooks/use-theme';
 
-/** One row of sendable emojis above the keyboard; a tap adds the emoji to the draft. */
+/**
+ * Emoji picker above the keyboard: one icon per pack; tapping an icon opens that pack's emojis in
+ * a row above (tap again to close), and tapping an emoji adds it to the draft.
+ */
 export function EmojiBar({ packs, onPick }: { packs: EmojiPack[]; onPick: (emojiId: string) => void }) {
-  const emojis = useMemo(() => packs.flatMap((p) => p.emojis), [packs]);
+  const theme = useTheme();
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const open = openIndex != null ? packs[openIndex] : undefined;
+
   return (
-    <FlatList
-      horizontal
-      data={emojis}
-      keyExtractor={(e, i) => `${i}:${e.emojiId}`}
-      // A tap must not close the keyboard the user is typing with.
-      keyboardShouldPersistTaps="always"
-      showsHorizontalScrollIndicator={false}
-      style={styles.bar}
-      contentContainerStyle={styles.content}
-      renderItem={({ item }) => (
-        <Pressable
-          onPress={() => onPick(item.emojiId)}
-          accessibilityRole="button"
-          accessibilityLabel="이모티콘 넣기"
-          style={({ pressed }) => [styles.cell, { opacity: pressed ? Opacity.pressed : 1 }]}>
-          <Image source={{ uri: item.imageUrl }} style={styles.image} contentFit="contain" cachePolicy="memory-disk" />
-        </Pressable>
-      )}
-    />
+    <View>
+      {open ? (
+        <FlatList
+          // A new pack starts scrolled to its first emoji.
+          key={openIndex}
+          horizontal
+          data={open.emojis}
+          keyExtractor={(e, i) => `${i}:${e.emojiId}`}
+          // A tap must not close the keyboard the user is typing with.
+          keyboardShouldPersistTaps="always"
+          showsHorizontalScrollIndicator={false}
+          style={styles.bar}
+          contentContainerStyle={styles.content}
+          renderItem={({ item }) => (
+            <Pressable
+              onPress={() => onPick(item.emojiId)}
+              accessibilityRole="button"
+              accessibilityLabel="이모티콘 넣기"
+              style={({ pressed }) => [styles.cell, { opacity: pressed ? Opacity.pressed : 1 }]}>
+              <Image source={{ uri: item.imageUrl }} style={styles.image} contentFit="contain" cachePolicy="memory-disk" />
+            </Pressable>
+          )}
+        />
+      ) : null}
+      <ScrollView
+        horizontal
+        keyboardShouldPersistTaps="always"
+        showsHorizontalScrollIndicator={false}
+        style={styles.bar}
+        contentContainerStyle={styles.content}>
+        {packs.map((p, i) => (
+          <Pressable
+            key={`${i}:${p.id}`}
+            onPress={() => setOpenIndex((cur) => (cur === i ? null : i))}
+            accessibilityRole="button"
+            accessibilityLabel={p.name || '이모티콘 팩'}
+            accessibilityState={{ expanded: openIndex === i }}
+            style={({ pressed }) => [
+              styles.cell,
+              styles.pack,
+              { backgroundColor: openIndex === i ? theme.surfaceRaised : undefined, opacity: pressed ? Opacity.pressed : 1 },
+            ]}>
+            <Image source={{ uri: p.imageUrl }} style={styles.image} contentFit="contain" cachePolicy="memory-disk" />
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
   );
 }
 
@@ -36,5 +71,6 @@ const styles = StyleSheet.create({
   bar: { flexGrow: 0 },
   content: { paddingHorizontal: Spacing.sm },
   cell: { width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' },
+  pack: { borderRadius: Radius.md },
   image: { width: Size.emojiPick, height: Size.emojiPick },
 });

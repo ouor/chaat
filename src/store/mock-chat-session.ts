@@ -27,6 +27,7 @@ const MOCK_PACKS: EmojiPack[] = [
   {
     id: 'dp_1',
     name: 'CHZZK 이모티콘',
+    imageUrl: 'https://ssl.pstatic.net/static/nng/glive/icon/cha01.png',
     locked: false,
     emojis: [1, 2, 3, 4, 5, 6].map((n) => ({
       emojiId: `d_${n}`,
