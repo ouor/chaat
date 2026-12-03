@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { emojiToken, splitEmoji } from '@/client/chzzk/emoji';
@@ -56,6 +57,7 @@ export function ChatComposer({
   const theme = useTheme();
   const keyboardUp = useKeyboardVisible();
   const quickChats = useQuickChats();
+  const inputRef = useRef<TextInput>(null);
   const message = `${draft.text.trim()}${draft.emojis.map(emojiToken).join('')}`;
 
   function send() {
@@ -77,8 +79,14 @@ export function ChatComposer({
         <QuickChatBar chats={quickChats} emojiMap={emojiMap} onSend={sendQuick} />
       ) : null}
       <View style={[styles.row, { paddingBottom: keyboardUp ? Spacing.xs : Math.max(bottomInset, Spacing.sm) }]}>
-        <View style={[styles.field, { backgroundColor: theme.surfaceRaised }]}>
+        {/* The input hugs its text so picked emojis sit right after it; the rest of the pill still
+            focuses the input. */}
+        <Pressable
+          onPress={() => inputRef.current?.focus()}
+          accessible={false}
+          style={[styles.field, { backgroundColor: theme.surfaceRaised }]}>
           <TextInput
+            ref={inputRef}
             value={draft.text}
             onChangeText={(text) => onDraftChange({ ...draft, text })}
             onKeyPress={(e) => {
@@ -112,7 +120,7 @@ export function ChatComposer({
               ))}
             </ScrollView>
           ) : null}
-        </View>
+        </Pressable>
         <Button label="전송" accessibilityLabel="보내기" size="sm" pill disabled={!message} onPress={send} />
       </View>
     </View>
@@ -138,7 +146,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.pill,
   },
-  input: { flex: 1, alignSelf: 'stretch', paddingHorizontal: 0, paddingVertical: 0 },
+  input: { flexShrink: 1, minWidth: Spacing.xxs, alignSelf: 'stretch', paddingHorizontal: 0, paddingVertical: 0 },
   // Picked emojis take at most part of the field so there is always room to type.
   picked: { flexGrow: 0, maxWidth: '60%' },
   pickedContent: { alignItems: 'center', gap: Spacing.xxs },
