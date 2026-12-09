@@ -2,14 +2,14 @@
   "expo": {
     "name": "chaat",
     "slug": "chaat",
-    "version": "0.6.5",
+    "version": "0.6.6",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "chaat",
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.chaat.app",
-      "versionCode": 7,
+      "versionCode": 8,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
