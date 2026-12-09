@@ -96,7 +96,7 @@ export const Size = {
   dot: 6,
   /** Round clear (x) button inside a text field. */
   clear: 20,
-  /** Time column of a chat line, live room and archive alike (fits "23:59"). */
+  /** Time column of a saved-chat line (fits "23:59"). */
   timeColumn: 38,
   /** Button heights besides TOUCH (md). */
   buttonSm: 36,

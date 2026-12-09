@@ -6,7 +6,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { Tag } from '@/components/ui/tag';
 import { Text as UIText } from '@/components/ui/text';
 import { BLINDED_TEXT, displayNickname } from '@/constants/chat-text';
-import { ChatFont, chatType, Radius, Size, Spacing } from '@/constants/tokens';
+import { ChatFont, chatType, Radius, Spacing } from '@/constants/tokens';
 import { useTheme } from '@/hooks/use-theme';
 import { hhmm } from '@/lib/time';
 import { useProfileImage } from '@/store/profile-images';
@@ -116,13 +116,10 @@ export const ChatRow = memo(function ChatRow({
     );
   }
 
-  // One-line layout is the dense, text-only mode: no avatars, and the time leads the row as a
-  // quiet fixed column instead of a ragged right edge. Shown live and ended alike.
+  // One-line layout is the dense, text-only mode: no avatars and no time, so the line goes to the
+  // chat itself (the time is in the two-line layout and in saved chats).
   return (
     <Pressable {...pressableProps} style={styles.chatRow}>
-      <UIText variant="micro" tone="mute" style={[styles.time, { lineHeight: t.lineHeight }]}>
-        {hhmm(m.msgTime)}
-      </UIText>
       {m.role !== 'member' ? (
         <View style={[styles.badgeSlot, { height: t.lineHeight }]}>
           <RoleBadge role={m.role} />
@@ -152,7 +149,6 @@ const styles = StyleSheet.create({
     maxWidth: '38%',
   },
   message: { flex: 1, minWidth: 0 },
-  time: { width: Size.timeColumn, flexShrink: 0, fontVariant: ['tabular-nums'] },
   system: {
     textAlign: 'center',
     paddingVertical: Spacing.sm,
