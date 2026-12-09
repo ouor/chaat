@@ -138,7 +138,7 @@ export default function SettingsScreen() {
               onSelect={(v) => updateSettings({ activeWindow: v })}
             />
             <Text variant="micro" tone="mute">
-              {"채팅방 위쪽의 '활성'은 이 시간 안에 채팅한 사람 수예요. 채팅방을 연 뒤에 받은 채팅만 세서, 연 지 얼마 안 됐을 땐 숫자 뒤에 +가 붙어요."}
+              {"채팅방 위쪽의 '활성'은 이 시간 안에 채팅한 사람 수예요. 이 폰에 저장된 채팅으로 세서, 저장된 기록이 이 시간보다 짧으면 숫자 뒤에 +가 붙어요."}
             </Text>
           </Field>
         </Card>

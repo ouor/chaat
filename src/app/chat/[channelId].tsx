@@ -90,7 +90,7 @@ export default function ChatScreen() {
         ? {
             label: [
               viewers != null ? `시청 ${viewers.toLocaleString()}명` : '방송 중',
-              // "+" while the room has been open for less than the window: earlier chatters are missing.
+              // "+": saved and received chats don't reach back the whole window yet, so some may be missing.
               activeChatters ? `활성 ${activeChatters.count.toLocaleString()}명${activeChatters.partial ? '+' : ''}` : null,
             ]
               .filter(Boolean)

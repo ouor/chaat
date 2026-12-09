@@ -225,6 +225,30 @@ export async function countLogs(channelId?: string): Promise<number> {
   return row?.c ?? 0;
 }
 
+/**
+ * Each sender's latest saved chat in a channel since `since`, and the oldest saved chat in that span
+ * (how far back the archive covers it), for counting active chatters when a room opens.
+ */
+export async function getRecentChatters(
+  channelId: string,
+  since: number,
+): Promise<{ chatters: { userIdHash: string; at: number }[]; oldest: number | null }> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ user_id_hash: string; at: number }>(
+    `SELECT user_id_hash, MAX(msg_time) AS at FROM messages
+     WHERE channel_id = ? AND msg_time >= ? AND user_id_hash IS NOT NULL AND user_id_hash != ''
+     GROUP BY user_id_hash`,
+    channelId,
+    since,
+  );
+  const first = await db.getFirstAsync<{ t: number | null }>(
+    'SELECT MIN(msg_time) AS t FROM messages WHERE channel_id = ? AND msg_time >= ?',
+    channelId,
+    since,
+  );
+  return { chatters: rows.map((r) => ({ userIdHash: r.user_id_hash, at: r.at })), oldest: first?.t ?? null };
+}
+
 export function clearLogs(channelId?: string): Promise<void> {
   // Rows still waiting in the buffer would be written right back after the delete.
   for (let i = buffer.length - 1; i >= 0; i--) {

@@ -11,7 +11,7 @@ import { startKeeper, type ChatKeeper } from '@/store/chat-keeper';
 import { useEmojiMap, useEmojiPacks } from '@/store/emoji-map';
 import { recordSentChat } from '@/store/quick-chats';
 import { useSettings } from '@/store/settings';
-import { enqueueLog, markLogBlinded, pumpLogs } from '@/storage/log-repo';
+import { enqueueLog, getRecentChatters, markLogBlinded, pumpLogs } from '@/storage/log-repo';
 
 const MAX_MESSAGES = 500;
 // While the user is scrolled up reading, trimming the oldest rows would delete what they're
@@ -39,7 +39,7 @@ function isDuplicate(prev: ChatMessage[], m: ChatMessage): boolean {
 /** Distinct users who chatted in the last `activeWindow` minutes (settings). */
 export interface ActiveChatters {
   count: number;
-  /** The room has been open for less than the window, so earlier chatters are missing. */
+  /** Neither the saved chats nor this visit reach back the whole window, so some may be missing. */
   partial: boolean;
 }
 
@@ -128,9 +128,20 @@ export function useChatSession(
     (async () => {
       if (shownChannelRef.current !== channelId) {
         shownChannelRef.current = channelId;
-        seenRef.current = new Map();
+        const seen = new Map<string, number>();
+        seenRef.current = seen;
         openedAtRef.current = Date.now();
         setActiveChatters(null);
+        // Chats saved earlier (room open before, or collected in the background) count too, so the
+        // number is right from the start; the window is only "partial" back to the oldest saved chat.
+        // Gaps while the room was closed can't be seen and are undercounted.
+        getRecentChatters(channelId, Date.now() - ACTIVE_KEEP_MS)
+          .then(({ chatters, oldest }) => {
+            if (seenRef.current !== seen) return;
+            for (const c of chatters) noteChatter(seen, c.userIdHash, c.at);
+            if (oldest != null) openedAtRef.current = Math.min(openedAtRef.current, oldest);
+          })
+          .catch(() => undefined);
         setMessages([]);
         setLiveStatus(null);
         setNotice(null);
