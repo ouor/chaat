@@ -14,7 +14,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { Opacity, Radius, Spacing, TOUCH } from '@/constants/tokens';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/store/auth-context';
-import { updateSettings, useSettings, type ChatVariant, type FontScale, type RetentionDays, type ThemeMode } from '@/store/settings';
+import { updateSettings, useSettings, type ActiveWindow, type ChatVariant, type FontScale, type RetentionDays, type ThemeMode } from '@/store/settings';
 import { isChatKeeperAvailable } from '@/store/chat-keeper';
 import { clearSavedChats, countLogs, pruneLogs } from '@/store/chat-logs';
 
@@ -127,6 +127,20 @@ export default function SettingsScreen() {
             />
           </Field>
           <ChatPreview label="미리보기" />
+          <Field label="활성 시청자 기준">
+            <Segmented<ActiveWindow>
+              options={[
+                { label: '15분', value: 15 },
+                { label: '30분', value: 30 },
+                { label: '1시간', value: 60 },
+              ]}
+              value={settings.activeWindow}
+              onSelect={(v) => updateSettings({ activeWindow: v })}
+            />
+            <Text variant="micro" tone="mute">
+              {"채팅방 위쪽의 '활성'은 이 시간 안에 채팅한 사람 수예요. 채팅방을 연 뒤에 받은 채팅만 세서, 연 지 얼마 안 됐을 땐 숫자 뒤에 +가 붙어요."}
+            </Text>
+          </Field>
         </Card>
 
         <Card

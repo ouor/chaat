@@ -6,6 +6,8 @@ export type ThemeMode = 'dark' | 'light';
 export type FontScale = 'sm' | 'md' | 'lg' | 'xl';
 export type RetentionDays = 7 | 30 | 90 | 0;
 export type ChatVariant = 'compact' | 'card';
+/** Minutes back that count toward a room's active chatters. */
+export type ActiveWindow = 15 | 30 | 60;
 
 export interface Settings {
   theme: ThemeMode;
@@ -14,6 +16,7 @@ export interface Settings {
   chatVariant: ChatVariant;
   /** Keep the open chat room receiving (and saving) after the app is left, with a notification. */
   backgroundCollect: boolean;
+  activeWindow: ActiveWindow;
 }
 
 const DEFAULTS: Settings = {
@@ -22,6 +25,7 @@ const DEFAULTS: Settings = {
   retentionDays: 30,
   chatVariant: 'card',
   backgroundCollect: true,
+  activeWindow: 30,
 };
 const KEY = 'settings';
 // v2: two-line rows became the default. Older saves always wrote chatVariant (every update

@@ -46,7 +46,7 @@
     "start": "expo start",
     "android": "expo run:android",
     "lint": "expo lint",
-    "check": "tsx scripts/check-protocol.ts && tsx scripts/check-emoji.ts && tsx scripts/check-quick-chats.ts && tsx scripts/check-csv.ts && tsx scripts/check-url.ts && tsx scripts/check-socket.ts",
+    "check": "tsx scripts/check-protocol.ts && tsx scripts/check-emoji.ts && tsx scripts/check-quick-chats.ts && tsx scripts/check-active-chatters.ts && tsx scripts/check-csv.ts && tsx scripts/check-url.ts && tsx scripts/check-socket.ts",
     "verify:chzzk": "tsx scripts/verify-chzzk.ts",
     "postinstall": "patch-package"
   },

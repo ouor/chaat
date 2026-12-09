@@ -53,7 +53,7 @@ export default function ChatScreen() {
   const name = detail?.channelName ?? fav?.channelName ?? (isMock ? '미리보기 채널' : '');
   const real = useChatSession(channelId, { cookie, uid }, name);
   const mock = useMockChatSession(isMock, ended === '1');
-  const { connState, liveStatus, messages, notice, chatChannelId, streamingChannelId, canModerate, adultOnly, viewers, emojiMap, emojiPacks, sendChat, retry, setReading } =
+  const { connState, liveStatus, messages, notice, chatChannelId, streamingChannelId, canModerate, adultOnly, viewers, activeChatters, emojiMap, emojiPacks, sendChat, retry, setReading } =
     isMock ? mock : real;
 
   const composer = useRef<ChatComposerHandle>(null);
@@ -87,7 +87,16 @@ export default function ChatScreen() {
     connState !== 'connected'
       ? { label: conn.label, dot: conn.color }
       : isLive
-        ? { label: viewers != null ? `${viewers.toLocaleString()}명 시청 중` : '방송 중', dot: 'accentText' }
+        ? {
+            label: [
+              viewers != null ? `시청 ${viewers.toLocaleString()}명` : '방송 중',
+              // "+" while the room has been open for less than the window: earlier chatters are missing.
+              activeChatters ? `활성 ${activeChatters.count.toLocaleString()}명${activeChatters.partial ? '+' : ''}` : null,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            dot: 'accentText',
+          }
         : isEnded
           ? { label: '방송 종료', dot: null }
           : { label: conn.label, dot: conn.color };

@@ -6,6 +6,7 @@ import { chatKey, isBlindTarget } from '@/client/chzzk/protocol';
 import { getAccessToken, getLiveStatus, isChannelId } from '@/client/chzzk/rest';
 import { ChatSocket, type ConnState } from '@/client/chzzk/socket';
 import type { ChatMessage, EmojiPack } from '@/client/chzzk/types';
+import { countActive, noteChatter } from '@/lib/active-chatters';
 import { startKeeper, type ChatKeeper } from '@/store/chat-keeper';
 import { useEmojiMap, useEmojiPacks } from '@/store/emoji-map';
 import { recordSentChat } from '@/store/quick-chats';
@@ -23,6 +24,9 @@ const DEDUP_WINDOW = 100;
 // Viewer count / live state refresh while the room is on screen (the server's own polling hint
 // is 10s; nothing reads it in the background, where JS timers stop anyway).
 const STATUS_POLL_MS = 15000;
+const ACTIVE_TICK_MS = 5000;
+// The longest active-chatter window offered in settings; older senders are forgotten.
+const ACTIVE_KEEP_MS = 60 * 60 * 1000;
 
 function isDuplicate(prev: ChatMessage[], m: ChatMessage): boolean {
   for (let i = prev.length - 1; i >= Math.max(0, prev.length - DEDUP_WINDOW); i--) {
@@ -30,6 +34,13 @@ function isDuplicate(prev: ChatMessage[], m: ChatMessage): boolean {
     if (chatKey(p) === chatKey(m)) return true;
   }
   return false;
+}
+
+/** Distinct users who chatted in the last `activeWindow` minutes (settings). */
+export interface ActiveChatters {
+  count: number;
+  /** The room has been open for less than the window, so earlier chatters are missing. */
+  partial: boolean;
 }
 
 /** Socket state, or 'unavailable' when the channel has no chat room to connect to. */
@@ -47,6 +58,8 @@ export interface ChatSession {
   adultOnly: boolean;
   /** Current viewers while live (refreshed every 15s on screen); null when not live / unknown. */
   viewers: number | null;
+  /** Null until the chat room is joined. */
+  activeChatters: ActiveChatters | null;
   emojiMap: Record<string, string>;
   /** Packs this viewer can send emojis from. */
   emojiPacks: EmojiPack[];
@@ -79,7 +92,11 @@ export function useChatSession(
   // Which channel the current messages belong to. Reconnecting the same channel (sign-in resolving
   // after the room opened, retry) keeps what is on screen; the recent-chat replay is deduped.
   const shownChannelRef = useRef<string | null>(null);
-  const { backgroundCollect } = useSettings();
+  const { backgroundCollect, activeWindow } = useSettings();
+  const [activeChatters, setActiveChatters] = useState<ActiveChatters | null>(null);
+  // Last chat time per sender since this room was opened, and when that was.
+  const seenRef = useRef(new Map<string, number>());
+  const openedAtRef = useRef(0);
   // Background collection: while it runs, the socket keeps reconnecting even when the app is
   // not in front. Stopped from the notification = off until the room is opened again.
   const keeperRef = useRef<ChatKeeper | null>(null);
@@ -111,6 +128,9 @@ export function useChatSession(
     (async () => {
       if (shownChannelRef.current !== channelId) {
         shownChannelRef.current = channelId;
+        seenRef.current = new Map();
+        openedAtRef.current = Date.now();
+        setActiveChatters(null);
         setMessages([]);
         setLiveStatus(null);
         setNotice(null);
@@ -144,6 +164,7 @@ export function useChatSession(
               setCanModerate(true);
             }
             enqueueLog(channelId, m);
+            noteChatter(seenRef.current, m.userIdHash, m.msgTime);
             keeperRef.current?.push(m);
             pending.push(m);
             commitTimer ??= setTimeout(commit, COMMIT_MS);
@@ -186,6 +207,24 @@ export function useChatSession(
       pumpRef.current = null;
     };
   }, [channelId, auth.cookie, auth.uid, attempt]);
+
+  // Recounts active chatters while the room is on screen (a chat's arrival alone would miss people
+  // ageing out of the window).
+  useEffect(() => {
+    if (!chatChannelId) return;
+    const windowMs = activeWindow * 60 * 1000;
+    const tick = () => {
+      if (AppState.currentState !== 'active') return;
+      const now = Date.now();
+      setActiveChatters({
+        count: countActive(seenRef.current, now, windowMs, ACTIVE_KEEP_MS),
+        partial: now - openedAtRef.current < windowMs,
+      });
+    };
+    tick();
+    const t = setInterval(tick, ACTIVE_TICK_MS);
+    return () => clearInterval(t);
+  }, [chatChannelId, activeWindow]);
 
   // Keeps the viewer count (and LIVE -> ended) current while the room is open and on screen.
   useEffect(() => {
@@ -281,6 +320,7 @@ export function useChatSession(
     canModerate,
     adultOnly,
     viewers,
+    activeChatters,
     emojiMap,
     emojiPacks,
     sendChat,

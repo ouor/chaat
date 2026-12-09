@@ -76,6 +76,7 @@ export function useMockChatSession(enabled: boolean, ended = false): ChatSession
     canModerate: false,
     adultOnly: false,
     viewers: ended ? null : 1234,
+    activeChatters: { count: 6, partial: false },
     emojiMap: MOCK_EMOJI_MAP,
     emojiPacks: MOCK_PACKS,
     sendChat: (text) => {
