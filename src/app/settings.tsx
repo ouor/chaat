@@ -145,7 +145,7 @@ export default function SettingsScreen() {
 
         <Card
           title="채팅 기록"
-          description="채팅방을 열어 둔 동안 올라온 채팅이 이 폰에 자동으로 저장돼요. 채팅방 오른쪽 위 '지난 채팅'을 누르면 다시 볼 수 있어요.">
+          description="채팅방을 열어 둔 동안 올라온 채팅이 이 폰에 자동으로 저장돼요. 채팅방 오른쪽 위 시계 아이콘을 누르면 다시 볼 수 있어요.">
           {isChatKeeperAvailable ? (
             <Field label="앱을 내려 둔 동안">
               <Segmented<'on' | 'off'>

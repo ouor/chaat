@@ -173,7 +173,7 @@ export default function HomeScreen() {
                 <View style={styles.tipText}>
                   <Text variant="labelStrong">방송이 끝나도 들어가 보세요</Text>
                   <Text variant="caption" tone="mute">
-                    채팅방은 계속 열려 있어요. 채팅방 오른쪽 위 ‘지난 채팅’에서 저장된 채팅도 다시 볼 수 있어요.
+                    채팅방은 계속 열려 있어요. 채팅방 오른쪽 위 시계 아이콘에서 저장된 채팅도 다시 볼 수 있어요.
                   </Text>
                 </View>
               </View>

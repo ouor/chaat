@@ -208,10 +208,11 @@ export function useChatSession(
     };
   }, [channelId, auth.cookie, auth.uid, attempt]);
 
-  // Recounts active chatters while the room is on screen (a chat's arrival alone would miss people
-  // ageing out of the window).
+  // Recounts active chatters as chats arrive (each commit) and on a timer for people ageing out of
+  // the window. Nothing is shown before the socket joins: a count then would only be the "0" of a
+  // room whose recent chats have not arrived yet.
   useEffect(() => {
-    if (!chatChannelId) return;
+    if (connState !== 'connected') return;
     const windowMs = activeWindow * 60 * 1000;
     const tick = () => {
       if (AppState.currentState !== 'active') return;
@@ -224,7 +225,7 @@ export function useChatSession(
     tick();
     const t = setInterval(tick, ACTIVE_TICK_MS);
     return () => clearInterval(t);
-  }, [chatChannelId, activeWindow]);
+  }, [connState, activeWindow, messages]);
 
   // Keeps the viewer count (and LIVE -> ended) current while the room is open and on screen.
   useEffect(() => {

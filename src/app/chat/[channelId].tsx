@@ -127,12 +127,11 @@ export default function ChatScreen() {
                 toggleFavorite({ channelId, channelName: name || channelId, channelImageUrl: image ?? '' })
               }
             />
-            <Button
-              label="지난 채팅"
-              size="chip"
-              variant="tonal"
-              icon="history"
-              accessibilityLabel="이 폰에 저장된 지난 채팅 보기"
+            {/* Icon only: the status line (viewers · active) needs the width. */}
+            <IconButton
+              name="history"
+              label="이 폰에 저장된 지난 채팅 보기"
+              color="body"
               onPress={() => router.push({ pathname: '/logs/[channelId]', params: { channelId, name } })}
             />
             {moderation ? (

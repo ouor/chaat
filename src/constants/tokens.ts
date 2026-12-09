@@ -90,7 +90,7 @@ export const TOUCH = 44;
 
 /** Fixed sizes of recurring elements, so every screen draws them the same. */
 export const Size = {
-  /** Compact header pill button ("지난 채팅", "내보내기"); its hit area is padded to TOUCH. */
+  /** Compact header pill button ("내보내기"); its hit area is padded to TOUCH. */
   chip: 34,
   /** Status dot (live / connection). */
   dot: 6,
